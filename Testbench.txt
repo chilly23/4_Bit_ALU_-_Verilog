@@ -1,0 +1,68 @@
+
+// Testbench
+module tb_alu_4bit;
+    reg [3:0] A, B;
+    reg [2:0] ALU_Sel;
+    wire [3:0] Result;
+    wire Carry_out, Zero;
+    
+    // Instantiate ALU
+    alu_4bit uut(
+        .A(A),
+        .B(B),
+        .ALU_Sel(ALU_Sel),
+        .Result(Result),
+        .Carry_out(Carry_out),
+        .Zero(Zero)
+    );
+    
+    initial begin
+        $dumpfile("alu.vcd");
+        $dumpvars(0, tb_alu_4bit);
+        
+        $display("Time\tA\tB\tOp\tResult\tCarry\tZero");
+        $display("----\t--\t--\t--\t------\t-----\t----");
+        
+        // Test Addition: 5 + 3 = 8
+        A = 4'b0101; B = 4'b0011; ALU_Sel = 3'b000;
+        #10 $display("%0t\t%d\t%d\tADD\t%d\t%b\t%b", $time, A, B, Result, Carry_out, Zero);
+        
+        // Test Addition with carry: 15 + 1 = 16 (overflow)
+        A = 4'b1111; B = 4'b0001; ALU_Sel = 3'b000;
+        #10 $display("%0t\t%d\t%d\tADD\t%d\t%b\t%b", $time, A, B, Result, Carry_out, Zero);
+        
+        // Test Subtraction: 7 - 3 = 4
+        A = 4'b0111; B = 4'b0011; ALU_Sel = 3'b001;
+        #10 $display("%0t\t%d\t%d\tSUB\t%d\t%b\t%b", $time, A, B, Result, Carry_out, Zero);
+        
+        // Test Subtraction to zero: 5 - 5 = 0
+        A = 4'b0101; B = 4'b0101; ALU_Sel = 3'b001;
+        #10 $display("%0t\t%d\t%d\tSUB\t%d\t%b\t%b", $time, A, B, Result, Carry_out, Zero);
+        
+        // Test AND: 1100 & 1010 = 1000
+        A = 4'b1100; B = 4'b1010; ALU_Sel = 3'b010;
+        #10 $display("%0t\t%b\t%b\tAND\t%b\t%b\t%b", $time, A, B, Result, Carry_out, Zero);
+        
+        // Test OR: 1100 | 0011 = 1111
+        A = 4'b1100; B = 4'b0011; ALU_Sel = 3'b011;
+        #10 $display("%0t\t%b\t%b\tOR\t%b\t%b\t%b", $time, A, B, Result, Carry_out, Zero);
+        
+        // Test XOR: 1100 ^ 1010 = 0110
+        A = 4'b1100; B = 4'b1010; ALU_Sel = 3'b100;
+        #10 $display("%0t\t%b\t%b\tXOR\t%b\t%b\t%b", $time, A, B, Result, Carry_out, Zero);
+        
+        // Test NOT: ~1010 = 0101
+        A = 4'b1010; B = 4'b0000; ALU_Sel = 3'b101;
+        #10 $display("%0t\t%b\t%b\tNOT\t%b\t%b\t%b", $time, A, B, Result, Carry_out, Zero);
+        
+        // Test Shift Left: 0101 << 1 = 1010
+        A = 4'b0101; B = 4'b0000; ALU_Sel = 3'b110;
+        #10 $display("%0t\t%b\t%b\tSHL\t%b\t%b\t%b", $time, A, B, Result, Carry_out, Zero);
+        
+        // Test Shift Right: 1010 >> 1 = 0101
+        A = 4'b1010; B = 4'b0000; ALU_Sel = 3'b111;
+        #10 $display("%0t\t%b\t%b\tSHR\t%b\t%b\t%b", $time, A, B, Result, Carry_out, Zero);
+        
+        #10 $finish;
+    end
+endmodule
